@@ -10,7 +10,7 @@ Fall 2026 semester project for CSE 460: Data Models and Query Language.
 ## Project Overview
 ...
 ## Data Source
-- NYC Department of Health and Mental Hygiene. New York City Restaurant Inspection Results, NYC Open Data
+- NYC Department of Health and Mental Hygiene. NYC Restaurant Inspection Results, NYC Open Data
 - Snapshot downloaded: October 17, 2026
 - [Official NYC Open Data dataset](https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j)
 
