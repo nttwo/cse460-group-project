@@ -67,3 +67,20 @@ CREATE TABLE citation (
                   CHECK (critical_flag IN ('Critical', 'Not Critical', 'Not Applicable')),
     PRIMARY KEY (inspection_id, violation_id)
 );
+
+CREATE OR REPLACE FUNCTION check_inspection_score()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF NEW.score < 0 THEN
+        RAISE EXCEPTION USING MESSAGE = 'Transaction Failed: Inspection score (' || NEW.score || ') cannot be negative.';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS validate_inspection_before_insert ON inspection;
+
+CREATE TRIGGER validate_inspection_before_insert
+BEFORE INSERT ON inspection
+FOR EACH ROW
+EXECUTE FUNCTION check_inspection_score();
