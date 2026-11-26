@@ -21,3 +21,23 @@ To download it:
 2. Navigate to **Tag**.
 3. Open the release titled "dataset-2026-10-17".
 4. Under **Assets**, download `DOHMH_New_York_City_Restaurant_Inspection_Results_20261017.csv`.
+
+## How to build
+ 
+Needs PostgreSQL 15 or later and Python 3.
+ 
+1. Normalize the CSV files. From inside `db/`:
+   ```
+   python clean.py raw\DOHMH_New_York_City_Restaurant_Inspection_Results_20261017.csv ..\data
+   ```
+2. In psql, create the database:
+   ```
+   CREATE DATABASE restaurant_db;
+   \c restaurant_db
+   ```
+3. Go to the `db` folder and load:
+   ```
+   \cd 'C:/path/to/cse460-group-project/db'
+   \i load.sql
+   ```
+   The last query prints the number of rows in each table.
