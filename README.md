@@ -24,8 +24,6 @@ To download it:
 
 ## How to build
  
-Needs PostgreSQL 15 or later and Python 3.
- 
 1. Normalize the CSV files. From inside `db/`:
    ```
    python clean.py raw\DOHMH_New_York_City_Restaurant_Inspection_Results_20261017.csv ..\data
