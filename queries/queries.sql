@@ -99,7 +99,7 @@ SELECT (SELECT COUNT(*) FROM inspection WHERE camis = 50045348) AS inspections,
        (SELECT COUNT(*) FROM citation c JOIN inspection i ON c.inspection_id = i.inspection_id
         WHERE i.camis = 50045348) AS citations;
 
--- Q10 DELETE: Mrestaurant closes for good, and CASCADE in action
+-- Q10 DELETE: McDonald's closes for good, and CASCADE in action
 DELETE FROM restaurant WHERE camis = 50045348;
 
 -- After Q10
