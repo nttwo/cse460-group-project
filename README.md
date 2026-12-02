@@ -30,7 +30,7 @@ violation, citation) and loaded with the full dataset (440,882 rows).
 ## Downloading the Raw Dataset
 To download it:
 
-1. Open this GitHub repository.
+1. Open this GitHub repository. https://github.com/nttwo/cse460-group-project
 2. Navigate to **Tag**.
 3. Open the release titled "dataset-2026-10-17".
 4. Under **Assets**, download `DOHMH_New_York_City_Restaurant_Inspection_Results_20261017.csv`.
