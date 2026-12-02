@@ -18,7 +18,7 @@ WHERE i.grade = 'C'
   AND i.inspection_date >= '2026-01-01'
 ORDER BY i.inspection_date DESC;
 
---inspections citing violation 04A
+--critical citations for violation 03I
 EXPLAIN ANALYZE
 SELECT r.camis, r.dba, i.inspection_date, i.score, c.critical_flag
 FROM citation c
@@ -30,7 +30,7 @@ WHERE v.violation_code = '03I'
 ORDER BY i.inspection_date DESC
 LIMIT 50;
 
---all restaurants and their cuisines in ZIP code 10014
+--all restaurants and their cuisines in ZIP code 10456
 EXPLAIN ANALYZE
 SELECT r.camis, r.dba, cu.cuisine_description, b.building, b.street, b.zip_code
 FROM building b
@@ -46,7 +46,7 @@ CREATE INDEX idx_inspection_grade_date ON inspection (grade, inspection_date);
 -- b tree index on citation(violation_id) since PK is (inspection_id, violation_id)
 CREATE INDEX idx_citation_violation_id ON citation (violation_id);
 
---b tree indexes for zip code lookup and restauran to building foreign key join
+--b tree indexes for zip code lookup and restaurant to building foreign key join
 CREATE INDEX idx_building_zip ON building (zip_code);
 CREATE INDEX idx_restaurant_building ON restaurant (building_id);
 
@@ -74,7 +74,7 @@ WHERE v.violation_code = '03I'
 ORDER BY i.inspection_date DESC
 LIMIT 50;
 
---quiery 3
+--query 3
 EXPLAIN ANALYZE
 SELECT r.camis, r.dba, cu.cuisine_description, b.building, b.street, b.zip_code
 FROM building b

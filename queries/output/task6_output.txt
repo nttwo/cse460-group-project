@@ -1,0 +1,23 @@
+              tgname               
+-----------------------------------
+ validate_inspection_before_insert
+(1 row)
+
+BEGIN
+CALL
+CALL
+COMMIT
+            dba             | inspection_date | score | grade | violation_code 
+----------------------------+-----------------+-------+-------+----------------
+ BILIN                      | 2026-11-25      |    12 | A     | 08A
+ CARIBBEAN CRAVE RESTAURANT | 2026-11-25      |    10 | A     | 10F
+(2 rows)
+
+BEGIN
+CALL
+ROLLBACK
+ inspections | citations 
+-------------+-----------
+           0 |         0
+(1 row)
+

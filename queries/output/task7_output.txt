@@ -1,0 +1,228 @@
+DROP INDEX
+DROP INDEX
+DROP INDEX
+DROP INDEX
+ANALYZE
+                                                                 QUERY PLAN                                                                 
+--------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=3647.51..3648.94 rows=574 width=94) (actual time=48.099..48.146 rows=300.00 loops=1)
+   Sort Key: i.inspection_date DESC
+   Sort Method: quicksort  Memory: 54kB
+   Buffers: shared hit=1506
+   ->  Hash Join  (cost=1000.08..3621.21 rows=574 width=94) (actual time=26.738..46.503 rows=300.00 loops=1)
+         Hash Cond: (i.action_id = ea.action_id)
+         Buffers: shared hit=1506
+         ->  Hash Join  (cost=998.96..3617.31 rows=574 width=36) (actual time=26.660..46.253 rows=300.00 loops=1)
+               Hash Cond: (i.camis = r.camis)
+               Buffers: shared hit=1505
+               ->  Seq Scan on inspection i  (cost=0.00..2616.84 rows=574 width=20) (actual time=0.025..19.140 rows=300.00 loops=1)
+                     Filter: ((inspection_date >= '2026-01-01'::date) AND (grade = 'C'::bpchar))
+                     Rows Removed by Filter: 93089
+                     Buffers: shared hit=1216
+               ->  Hash  (cost=604.54..604.54 rows=31554 width=24) (actual time=26.436..26.438 rows=31554.00 loops=1)
+                     Buckets: 32768  Batches: 1  Memory Usage: 1996kB
+                     Buffers: shared hit=289
+                     ->  Seq Scan on restaurant r  (cost=0.00..604.54 rows=31554 width=24) (actual time=0.012..9.873 rows=31554.00 loops=1)
+                           Buffers: shared hit=289
+         ->  Hash  (cost=1.05..1.05 rows=5 width=66) (actual time=0.041..0.042 rows=5.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on enforcement_action ea  (cost=0.00..1.05 rows=5 width=66) (actual time=0.027..0.029 rows=5.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=105
+ Planning Time: 16.146 ms
+ Execution Time: 49.616 ms
+(28 rows)
+
+                                                                            QUERY PLAN                                                                            
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=5532.36..5554.15 rows=50 width=40) (actual time=132.025..142.745 rows=50.00 loops=1)
+   Buffers: shared hit=3122
+   ->  Nested Loop  (cost=5532.36..5991.64 rows=1054 width=40) (actual time=132.023..142.725 rows=50.00 loops=1)
+         Buffers: shared hit=3122
+         ->  Gather Merge  (cost=5532.08..5652.20 rows=1054 width=24) (actual time=131.883..136.487 rows=50.00 loops=1)
+               Workers Planned: 1
+               Workers Launched: 1
+               Buffers: shared hit=2972
+               ->  Sort  (cost=4532.07..4533.62 rows=620 width=24) (actual time=57.041..57.064 rows=25.00 loops=2)
+                     Sort Key: i.inspection_date DESC
+                     Sort Method: quicksort  Memory: 41kB
+                     Buffers: shared hit=2972
+                     Worker 0:  Sort Method: quicksort  Memory: 25kB
+                     ->  Nested Loop  (cost=6.15..4503.31 rows=620 width=24) (actual time=0.081..56.712 rows=176.00 loops=2)
+                           Buffers: shared hit=2964
+                           ->  Hash Join  (cost=5.86..4287.67 rows=620 width=14) (actual time=0.069..44.014 rows=176.00 loops=2)
+                                 Hash Cond: (c.violation_id = v.violation_id)
+                                 Buffers: shared hit=1908
+                                 ->  Parallel Seq Scan on citation c  (cost=0.00..4034.10 rows=91736 width=18) (actual time=0.009..32.801 rows=77647.00 loops=2)
+                                       Filter: ((critical_flag)::text = 'Critical'::text)
+                                       Rows Removed by Filter: 67200
+                                       Buffers: shared hit=1904
+                                 ->  Hash  (cost=5.85..5.85 rows=1 width=4) (actual time=0.044..0.046 rows=1.00 loops=1)
+                                       Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                       Buffers: shared hit=4
+                                       ->  Seq Scan on violation v  (cost=0.00..5.85 rows=1 width=4) (actual time=0.025..0.040 rows=1.00 loops=1)
+                                             Filter: ((violation_code)::text = '03I'::text)
+                                             Rows Removed by Filter: 147
+                                             Buffers: shared hit=4
+                           ->  Index Scan using inspection_pkey on inspection i  (cost=0.29..0.35 rows=1 width=18) (actual time=0.069..0.069 rows=1.00 loops=352)
+                                 Index Cond: (inspection_id = c.inspection_id)
+                                 Index Searches: 352
+                                 Buffers: shared hit=1056
+         ->  Index Scan using restaurant_pkey on restaurant r  (cost=0.29..0.32 rows=1 width=24) (actual time=0.121..0.121 rows=1.00 loops=50)
+               Index Cond: (camis = i.camis)
+               Index Searches: 50
+               Buffers: shared hit=150
+ Planning:
+   Buffers: shared hit=66
+ Planning Time: 9.332 ms
+ Execution Time: 142.970 ms
+(41 rows)
+
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=1294.30..1294.38 rows=32 width=59) (actual time=15.369..15.380 rows=77.00 loops=1)
+   Sort Key: r.dba
+   Sort Method: quicksort  Memory: 31kB
+   Buffers: shared hit=570
+   ->  Hash Left Join  (cost=606.04..1293.50 rows=32 width=59) (actual time=5.508..14.585 rows=77.00 loops=1)
+         Hash Cond: (r.cuisine_id = cu.cuisine_id)
+         Buffers: shared hit=570
+         ->  Hash Join  (cost=603.01..1290.39 rows=32 width=52) (actual time=5.411..14.445 rows=77.00 loops=1)
+               Hash Cond: (r.building_id = b.building_id)
+               Buffers: shared hit=569
+               ->  Seq Scan on restaurant r  (cost=0.00..604.54 rows=31554 width=32) (actual time=0.038..3.386 rows=31554.00 loops=1)
+                     Buffers: shared hit=289
+               ->  Hash  (cost=602.69..602.69 rows=26 width=28) (actual time=5.219..5.220 rows=70.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 13kB
+                     Buffers: shared hit=280
+                     ->  Seq Scan on building b  (cost=0.00..602.69 rows=26 width=28) (actual time=0.107..5.166 rows=70.00 loops=1)
+                           Filter: (zip_code = '10456'::bpchar)
+                           Rows Removed by Filter: 25745
+                           Buffers: shared hit=280
+         ->  Hash  (cost=1.90..1.90 rows=90 width=15) (actual time=0.076..0.077 rows=90.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 13kB
+               Buffers: shared hit=1
+               ->  Seq Scan on cuisine cu  (cost=0.00..1.90 rows=90 width=15) (actual time=0.026..0.042 rows=90.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=50
+ Planning Time: 1.251 ms
+ Execution Time: 15.470 ms
+(28 rows)
+
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+                                                                         QUERY PLAN                                                                         
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=2054.84..2056.29 rows=583 width=94) (actual time=19.295..19.331 rows=300.00 loops=1)
+   Sort Key: i.inspection_date DESC
+   Sort Method: quicksort  Memory: 54kB
+   Buffers: shared hit=542 read=2
+   ->  Hash Join  (cost=1010.35..2028.05 rows=583 width=94) (actual time=17.817..18.943 rows=300.00 loops=1)
+         Hash Cond: (i.action_id = ea.action_id)
+         Buffers: shared hit=542 read=2
+         ->  Hash Join  (cost=1009.23..2024.11 rows=583 width=36) (actual time=17.689..18.680 rows=300.00 loops=1)
+               Hash Cond: (i.camis = r.camis)
+               Buffers: shared hit=541 read=2
+               ->  Bitmap Heap Scan on inspection i  (cost=10.27..1023.61 rows=583 width=20) (actual time=0.575..1.244 rows=300.00 loops=1)
+                     Recheck Cond: ((grade = 'C'::bpchar) AND (inspection_date >= '2026-01-01'::date))
+                     Heap Blocks: exact=252
+                     Buffers: shared hit=252 read=2
+                     ->  Bitmap Index Scan on idx_inspection_grade_date  (cost=0.00..10.12 rows=583 width=0) (actual time=0.472..0.473 rows=300.00 loops=1)
+                           Index Cond: ((grade = 'C'::bpchar) AND (inspection_date >= '2026-01-01'::date))
+                           Index Searches: 1
+                           Buffers: shared read=2
+               ->  Hash  (cost=604.54..604.54 rows=31554 width=24) (actual time=16.868..16.870 rows=31554.00 loops=1)
+                     Buckets: 32768  Batches: 1  Memory Usage: 1996kB
+                     Buffers: shared hit=289
+                     ->  Seq Scan on restaurant r  (cost=0.00..604.54 rows=31554 width=24) (actual time=0.025..6.091 rows=31554.00 loops=1)
+                           Buffers: shared hit=289
+         ->  Hash  (cost=1.05..1.05 rows=5 width=66) (actual time=0.058..0.059 rows=5.00 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 9kB
+               Buffers: shared hit=1
+               ->  Seq Scan on enforcement_action ea  (cost=0.00..1.05 rows=5 width=66) (actual time=0.042..0.044 rows=5.00 loops=1)
+                     Buffers: shared hit=1
+ Planning:
+   Buffers: shared hit=71 read=2
+ Planning Time: 1.973 ms
+ Execution Time: 20.201 ms
+(32 rows)
+
+                                                                               QUERY PLAN                                                                                
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=2831.00..2831.12 rows=50 width=40) (actual time=17.921..17.939 rows=50.00 loops=1)
+   Buffers: shared hit=2436 read=1
+   ->  Sort  (cost=2831.00..2833.61 rows=1045 width=40) (actual time=17.918..17.928 rows=50.00 loops=1)
+         Sort Key: i.inspection_date DESC
+         Sort Method: top-N heapsort  Memory: 31kB
+         Buffers: shared hit=2436 read=1
+         ->  Nested Loop  (cost=33.48..2796.28 rows=1045 width=40) (actual time=0.384..17.386 rows=352.00 loops=1)
+               Buffers: shared hit=2436 read=1
+               ->  Nested Loop  (cost=33.19..2459.75 rows=1045 width=24) (actual time=0.363..7.019 rows=352.00 loops=1)
+                     Buffers: shared hit=1380 read=1
+                     ->  Nested Loop  (cost=32.90..2095.96 rows=1045 width=14) (actual time=0.340..2.395 rows=352.00 loops=1)
+                           Buffers: shared hit=324 read=1
+                           ->  Seq Scan on violation v  (cost=0.00..5.85 rows=1 width=4) (actual time=0.060..0.099 rows=1.00 loops=1)
+                                 Filter: ((violation_code)::text = '03I'::text)
+                                 Rows Removed by Filter: 147
+                                 Buffers: shared hit=4
+                           ->  Bitmap Heap Scan on citation c  (cost=32.90..2075.79 rows=1432 width=18) (actual time=0.277..2.092 rows=352.00 loops=1)
+                                 Recheck Cond: (violation_id = v.violation_id)
+                                 Filter: ((critical_flag)::text = 'Critical'::text)
+                                 Heap Blocks: exact=318
+                                 Buffers: shared hit=320 read=1
+                                 ->  Bitmap Index Scan on idx_citation_violation_id  (cost=0.00..32.54 rows=2682 width=0) (actual time=0.184..0.185 rows=352.00 loops=1)
+                                       Index Cond: (violation_id = v.violation_id)
+                                       Index Searches: 1
+                                       Buffers: shared hit=2 read=1
+                     ->  Index Scan using inspection_pkey on inspection i  (cost=0.29..0.35 rows=1 width=18) (actual time=0.011..0.011 rows=1.00 loops=352)
+                           Index Cond: (inspection_id = c.inspection_id)
+                           Index Searches: 352
+                           Buffers: shared hit=1056
+               ->  Index Scan using restaurant_pkey on restaurant r  (cost=0.29..0.32 rows=1 width=24) (actual time=0.027..0.027 rows=1.00 loops=352)
+                     Index Cond: (camis = i.camis)
+                     Index Searches: 352
+                     Buffers: shared hit=1056
+ Planning:
+   Buffers: shared hit=62 read=6
+ Planning Time: 2.143 ms
+ Execution Time: 18.042 ms
+(37 rows)
+
+                                                                         QUERY PLAN                                                                          
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=288.53..288.61 rows=32 width=59) (actual time=3.889..3.901 rows=77.00 loops=1)
+   Sort Key: r.dba
+   Sort Method: quicksort  Memory: 31kB
+   Buffers: shared hit=363 read=55
+   ->  Nested Loop Left Join  (cost=4.92..287.73 rows=32 width=59) (actual time=0.158..3.436 rows=77.00 loops=1)
+         Buffers: shared hit=363 read=55
+         ->  Nested Loop  (cost=4.78..282.59 rows=32 width=52) (actual time=0.152..3.154 rows=77.00 loops=1)
+               Buffers: shared hit=229 read=55
+               ->  Bitmap Heap Scan on building b  (cost=4.49..82.40 rows=26 width=28) (actual time=0.109..0.313 rows=70.00 loops=1)
+                     Recheck Cond: (zip_code = '10456'::bpchar)
+                     Heap Blocks: exact=65
+                     Buffers: shared hit=65 read=2
+                     ->  Bitmap Index Scan on idx_building_zip  (cost=0.00..4.48 rows=26 width=0) (actual time=0.078..0.079 rows=70.00 loops=1)
+                           Index Cond: (zip_code = '10456'::bpchar)
+                           Index Searches: 1
+                           Buffers: shared read=2
+               ->  Index Scan using idx_restaurant_building on restaurant r  (cost=0.29..7.69 rows=1 width=32) (actual time=0.038..0.039 rows=1.10 loops=70)
+                     Index Cond: (building_id = b.building_id)
+                     Index Searches: 70
+                     Buffers: shared hit=164 read=53
+         ->  Index Scan using cuisine_pkey on cuisine cu  (cost=0.14..0.16 rows=1 width=15) (actual time=0.002..0.002 rows=0.87 loops=77)
+               Index Cond: (cuisine_id = r.cuisine_id)
+               Index Searches: 67
+               Buffers: shared hit=134
+ Planning:
+   Buffers: shared hit=54 read=4
+ Planning Time: 1.270 ms
+ Execution Time: 3.966 ms
+(28 rows)
+
