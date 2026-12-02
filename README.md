@@ -13,7 +13,6 @@ single large table is split into 8 BCNF tables (restaurant, building,
 neighborhood_administration, cuisine, enforcement_action, inspection,
 violation, citation) and loaded with the full dataset (440,882 rows).
 
-Repository: https://github.com/nttwo/cse460-group-project
 
 ## Repository layout
 - `db/` - `clean.py`, `create.sql` (tables + trigger), `load.sql` (bulk load)
@@ -64,11 +63,5 @@ After `\i load.sql`, stay in the `db` folder in psql and run these in order:
 \i ../queries/transaction_trigger.sql
 \i ../queries/t7_indexing.sql
 ```
-- `queries.sql`: Q1-Q11 (insert, update, select, delete).
-- `function.sql` / `procedure.sql`: create `critical_count` and `add_inspection`, then test them.
-- `transaction_trigger.sql`: T1 commits; T2 fails on purpose (score -5), the trigger
-  raises an error, and after `ROLLBACK` the check shows `0 | 0`.
-  `ON_ERROR_STOP` must be off, because `load.sql` turns it on and the T2 error would stop psql.
-- `t7_indexing.sql`: `EXPLAIN ANALYZE` of 3 queries before and after creating the indexes.
 
 The queries change the data, so run `\i load.sql` again before running them a second time.
